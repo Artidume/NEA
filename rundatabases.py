@@ -3,7 +3,8 @@ import sqlite3
 def encrypt_password(password):
     return password #need to pick an encryption algorithm
 def decrypt_password(password):
-    pass
+    return password #need to implement decryption algorithm
+
 def add_user(username,password):
     encrypted_password=encrypt_password(password)
     users_conn = sqlite3.connect("web_page_version/databases/users.db") #connect to database 
@@ -11,57 +12,166 @@ def add_user(username,password):
     try:
         user_cur.execute(f"INSERT INTO users(username, encrypted_password) VALUES {username,encrypted_password}") #sql command: INSERT INTO users(username, encrypted_password) VALUES ({username},{encrypted_password});   I am using "{}" to represent plugging in the parameter.
         users_conn.commit()
+        failed=False
     except sqlite3.IntegrityError: #assume this means invalid username
-        return "ERROR: Username already in use." #deal with this in runserver.py
-
-    return "User added successfully."
+        failed=True
+    finally:
+        #cleanup
+        user_cur.close()
+        users_conn.close()    
+        if failed:
+            return "ERROR: Username already in use." #deal with this in runserver.py
+        else:
+            return "User added successfully."
+        
 def get_user(**kwargs): #ARGS: userID, username. SUPPLY ONE OR BOTH OF THESE
-    #setup access to database
-    conn = sqlite3.connect("web_page_version/databases/users.db") 
-    cur = conn.cursor() #runs the sql instructions
+    
     #this line below is taken and adapted from stackoverflow. all else is my own code. see websites_used.txt
     username = kwargs.get("username",None) #if no username, value is None
     userID = kwargs.get("userID",None) 
     print(username,userID)
     if username is not None: #if username is supplied, use that 
+        #setup access to database
+        conn = sqlite3.connect("web_page_version/databases/users.db") 
+        cur = conn.cursor() #runs the sql instructions
         cur.execute(f"SELECT * FROM users WHERE username='{username}'") #NOTE: the ' character is necessary. remember you're passing the sql instruction in as a string. it doesn't know
         result =cur.fetchone() #since only one record has this username, I do not need to "fetchall".
+    
+        #cleanup
+        cur.close()
+        conn.close()
+    
         return result
     elif userID is not None: #if username is not supply try with the id
+        #setup access to database
+        conn = sqlite3.connect("web_page_version/databases/users.db") 
+        cur = conn.cursor() #runs the sql instructions
         cur.execute(f"SELECT * FROM users WHERE userID={userID}")
         result=cur.fetchone()
+
+        #cleanup
+        cur.close()
+        conn.close()
+    
         return result
     else:
-        return "Give me something to work with, dummy!" 
-#def add_program(program)
+        return "ERROR: MISSING ARGS. Args are userID, username."
+
+def add_program(program, **kwargs): #the kwarg (keyword argument) can be username="<user>", or the userID.
+    #using kwargs makes it easier to use either userID or their username.
+    username=kwargs.get("username",None)
+    userID=kwargs.get("userID", None)
+    if username is not None: #use users table to find ID then work with that
+            conn=sqlite3.connect("web_page_version/databases/users.db")
+            cur=conn.cursor()
+    
+            cur.execute(f"SELECT userID FROM users WHERE username='{username}'")
+            result=cur.fetchone()
+            print(result)
+            if result is not None:
+                userID=int(result[0])
+            else:
+                pass #COULD turn userID to nothing, but that would conflict with the supplied userID, and I think that should take priority.
+            #cleanup
+            cur.close()
+            conn.close()    
+    if userID is not None: 
+        conn=sqlite3.connect("web_page_version/databases/users.db")
+        cur=conn.cursor()
+        try:
+            cur.execute(f"INSERT INTO programs(program,userID) VALUES {program,userID}") #insert it
+            conn.commit() #commit insertion
+            failed=False
+        except sqlite3.IntegrityError:
+            failed=True #shouldn't ever happen. I have no idea how it even would.
+        finally:
+            #cleanup
+            cur.close()
+            conn.close()  
+            if failed:
+                return "ERROR: what"
+            else:
+                return "Program added successfully."
+    else:
+        return "No UserID found. Check the username or userID supplied."
+
+
+def get_program(programID): #returns tuple with one item (program plaintext)
+    conn = sqlite3.connect("web_page_version/databases/users.db")
+    cur=conn.cursor()
+    cur.execute(f"SELECT program FROM programs WHERE programID={programID}")
+    result=cur.fetchone() #returns tuple :O
+    program = result[0]
+    #cleanup
+    cur.close()
+    conn.close()
+
+    return program
+
+def _get_all_programs():
+    conn = sqlite3.connect("web_page_version/databases/users.db")
+    cur = conn.cursor()
+    cur.execute("SELECT * FROM programs")
+    result = cur.fetchall()
+    
+    #cleanup
+    cur.close()
+    conn.close()
+
+    return result
+
+def _get_all_users(): #output is an array of tuples
+    conn = sqlite3.connect("web_page_version/databases/users.db")
+    cur= conn.cursor()
+    cur.execute("SELECT * FROM users")
+    result = cur.fetchall() #returns as an array of tuples
+    conn.commit()
+
+    #cleanup
+    cur.close()
+    conn.close()
+
+    return result
+def _reset_database():
+    conn=sqlite3.connect("web_page_version/databases/users.db")
+    cur = conn.cursor()
+    #delete both tables
+    cur.execute("DROP TABLE users")
+    cur.execute("DROP TABLE programs")
+    conn.commit()
+
+    #cleanup
+    cur.close()
+    conn.close()
+    
+    #make the tables again
+    init_databases()
 
 def init_databases(): #FINISH ME RAHHHHHHHHHHHHHHHHHHHHHHHHGHGHGJHGJHGJHGKJHGKJHGKJHGKJHGKJHGKJHG!
-    conn_users = sqlite3.connect("web_page_version/databases/users.db")
-    conn_programs = sqlite3.connect("web_page_version/databases/programs.db")
+    conn= sqlite3.connect("web_page_version/databases/users.db")
 
     #create cursors for the databases - these will be what do SQL commands, which are then committed with conn_{users/programs}.commit() 
-    cursor_user = conn_users.cursor()
-    cursor_programs = conn_programs.cursor()
+    cursor = conn.cursor()
 
     #init users
-    cursor_user.execute("CREATE TABLE IF NOT EXISTS users (userID INTEGER, username TEXT UNIQUE, encrypted_password TEXT, PRIMARY KEY(userID AUTOINCREMENT))")
-    conn_users.commit()
-
+    cursor.execute("CREATE TABLE IF NOT EXISTS users (userID INTEGER, username TEXT UNIQUE, encrypted_password TEXT, PRIMARY KEY(userID AUTOINCREMENT))")
     #init programs
-    cursor_programs.execute("CREATE TABLE IF NOT EXISTS programs (program_ID INTEGER)")
+    cursor.execute("CREATE TABLE IF NOT EXISTS programs (programID INTEGER, program TEXT, userID INTEGER, FOREIGN KEY (userID) REFERENCES users(userID) PRIMARY KEY(programID AUTOINCREMENT))") #NOTE: programs will be stored as the plaintext to be decoded later
+    conn.commit() #commit changes to database
 
+    #exit process, close everything 
+    cursor.close()
+    conn.close()
 
 
 if __name__=="__main__": #debug databases within this.
-    '''
-    result= add_user("jonny","twojkljn")
-    print(result)
-
-    print(get_user(username="jonny"))
-    #cursor_user.execute("SELECT * FROM users")
-    #print(cursor_user.fetchall())
-    cursor_user.execute("SELECT * FROM users")
-    result = cursor_user.fetchall()
-    print(f"Result: {result}")
-    '''
+    init_databases()
+    #_reset_database()
+    #add_user("john","passwordman")
+    #print(add_program("HALT",userID=1))
+    #print(add_program("OUT #2\n HALT", username="john"))
+    #print(add_program("LDR R1, #2\n OUT r1\nHALT", username="notJohn"))
+    #print(_get_all_programs())
+    #print(_get_all_users())
+    print(get_program(int(input("input prog.id"))))
     pass

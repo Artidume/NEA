@@ -18,23 +18,19 @@ def format_b(number): #the only reason I made this is because when formatting a 
     return output
 '''
 TODO:
-- MOV: re-read and ensure valid DONE!
-- CMP: re-read and ensure valid
-- B: re-read and ensure valid. Should be working.
-- AND: write DONE!
-- ORR: write DONE!
-- EOR: write DONE!
-- MVN: write DONE!
-- LSL: write DONE!
-- LSR: write DONE!
+- DATABASES:
+. Encryption and decryption algorithms for password
+. SQL Injection handling needs to be done
+. I think all functions work? not too sure on add_program, get_program, and how foreign keys work in this scenario.
+. Figure out a way to stop a user having the same program stored multiple times (program UNIQUE?) (tables for each user? sounds like too much work.)
 
 - DEBUG MODE:
 . Go back over and ensure error message are understandable for the user.
 
-- CRASH HANDLER:
-. Have a fatal error ACTUALLY crash the program, and not continue runtime. should be simple.
 
-The other instructions seem to be working fine. The parser also functions as intended.
+
+
+
 
 '''
 '''NOTE:
