@@ -79,12 +79,10 @@ def delete_user(id): #id:integer
 
     
 if __name__=="__main__": #debugging the database can be done in here. Remember an id of 0 is autoassigned to the "next" free space.
-    #for i in range(0,100):
-    #    add_user(str(i),"password123")
-    delete_all_users()
-    '''
+    for i in range(0,100):
+        add_user(str(i),"password123")
+
     print(get_logins())
     delete_all_users()
     print("SCRAW")
     print(get_logins())
-    '''

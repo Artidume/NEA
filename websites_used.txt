@@ -1,12 +1,14 @@
+NO AI HAS BEEN USED.
+
 I have used the following websites to aid my programming:
 
 https://www.geeksforgeeks.org/ used for understanding of string manipulation
 https://www.w3schools.com/python/python_strings_slicing.asp for string manipulation (again)
 https://www.w3schools.com/python/python_dictionaries.asp   used to help with python_dictionaries
 https://www.geeksforgeeks.org/python/check-if-value-is-int-or-float-in-python/ fix an annoying error where the operand came in as an int and not a str, which had to be handled.
-https://www.geeksforgeeks.org/python/sqlalchemy-core-executing-expression/ learning sqlalchemy to make database
-
+https://www.geeksforgeeks.org/sqlite/sqlite-tutorial/ learn sqlite, use this in conjunction with documentation of sqlite3 to handle databases
+https://stackoverflow.com/questions/9539921/how-do-i-define-a-function-with-optional-arguments help with selecting a user from a database with either the userID or the username <rundatabases.py>
 
 Required modules:
 Flask - webserver
-sqlalchemy - used for databases, sql commands.
+sqlite3 - databases. may be built in to your python installation.
