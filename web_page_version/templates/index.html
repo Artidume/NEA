@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <head>
     <p>
-        Click <a href="/program">>>>>Here<<<<</a> to input program
+        Click <a href="/program">>>>>Here<<<<</a> to input program. {%-if isAuthenticated -%}<a href="/sign-out"><button>Sign out.</button></a>{%- else -%}<a href="sign-in"><button>Sign In.</button></a>{%-endif-%}
     </p>
 </head>

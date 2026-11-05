@@ -18,6 +18,13 @@ def format_b(number): #the only reason I made this is because when formatting a 
     return output
 '''
 TODO:
+- LOGIN:
+. FINISH IT! SEE websites_used.txt
+. figure out how to get account data
+. link it to databases
+
+
+
 - DATABASES:
 . Encryption and decryption algorithms for password
 . SQL Injection handling needs to be done
