@@ -19,10 +19,10 @@ def add_user(username,password):
         #cleanup
         user_cur.close()
         users_conn.close()    
-        if failed:
-            return "ERROR: Username already in use." #deal with this in runserver.py
-        else:
-            return "User added successfully."
+    if failed:
+        return "ERROR: Username already in use." #deal with this in runserver.py
+    else:
+        return "User added successfully."
         
 def get_user(**kwargs): #ARGS: userID, username. SUPPLY ONE OR BOTH OF THESE
     
@@ -88,10 +88,10 @@ def add_program(program, **kwargs): #the kwarg (keyword argument) can be usernam
             #cleanup
             cur.close()
             conn.close()  
-            if failed:
-                return "ERROR: what"
-            else:
-                return "Program added successfully."
+        if failed:
+            return "ERROR: what"
+        else:
+            return "Program added successfully."
     else:
         return "No UserID found. Check the username or userID supplied."
 
