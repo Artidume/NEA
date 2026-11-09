@@ -12,7 +12,8 @@ https://stackoverflow.com/questions/9539921/how-do-i-define-a-function-with-opti
 Required modules:
 Flask - webserver
 sqlite3 - databases. may be built in to your python installation.
-
+logto - google api integration
+requests - also api integration, to write GET requests
 
 
 https://docs.logto.io/user-management/advanced-user-search  

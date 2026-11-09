@@ -1,6 +1,7 @@
-from logto import LogtoClient, LogtoConfig, Storage
+from logto import LogtoClient, LogtoConfig, Storage 
 from flask import session
 from typing import Union
+import requests
 
 #setup storage of user logins
 class SessionStorage(Storage):
@@ -23,3 +24,11 @@ client = LogtoClient(
     ),
     storage=SessionStorage()
 )
+def get_user_data(userId):
+    URL = f"https://xm74wx.logto.app/api/users{userId}"
+    r=requests.get(url=URL)
+    data=r.json()
+    print(data)
+    return data
+
+get_user_data(1)
