@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <head>
-    <p>
-        Click <a href="/program">>>>>Here<<<<</a> to input program. {%-if isAuthenticated -%}<a href="/sign-out"><button>Sign out.</button></a>{%- else -%}<a href="sign-in"><button>Sign In.</button></a>{%-endif-%}
-    </p>
+    <script src=""https://apis.google.com/js/platform.js" async defer></script>
+    <meta name="google-signin-client_id" content="1054464471291-ti7rebgotfll7aal9di6qkmc6v8gn4no.apps.googleusercontent.com">
 </head>
+<body>
+    <p>
+        Click <a href="/program">>>>>Here<<<<</a> to input program. 
+    </p>
+    <div class="g-signin2" data-onsuccess="onSignIn"><button> Sign In Here</button></div>
+</body>
