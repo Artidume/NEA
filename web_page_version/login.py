@@ -4,7 +4,7 @@ from flask import session
 from typing import Union
 #http request setup
 import urllib3
-from urllib.parse import urlencode #used for post request
+import json
 
 #setup storage of user logins
 class SessionStorage(Storage):
@@ -33,24 +33,30 @@ client = LogtoClient(
 #base64_encode("3v9qbddo8d3wn1bjenik5:fc2TfDMEESB4fNq8kdo0Y53tbSAucnuU")
 
 def get_access_token():
-    #BUT FIRST, POST REQUEST TO GET A TOKEN!
+    auth_string = "M3Y5cWJkZG84ZDN3bjFiamVuaWs1OmZjMlRmRE1FRVNCNGZOcThrZG8wWTUzdGJTQXVjbnVV"
+
+    #setup pool manager
+    http=urllib3.PoolManager()
+
     #get all required args for request (see https://openapi.logto.io/authentication)
-    encoded_args = urlencode({"grant_type":"client_credentials","client_id":"3v9qbddo8d3wn1bjenik5","client_secret":"fc2TfDMEESB4fNq8kdo0Y53tbSAucnuU","resource":"https://xm74wx.logto.app/api","scope":"all"})
-    print(encoded_args,'\n')
-    URL_POST = "https://xm74wx.logto.app/oidc/token"+encoded_args
-    header_POST = {"Content-Type": "application/x-www-for-urlencoded"}
-    response = urllib3.request("POST", URL_POST, headers=header_POST)
+    #args={"grant_type":"client_credentials","client_id":"3v9qbddo8d3wn1bjenik5","client_secret":"fc2TfDMEESB4fNq8kdo0Y53tbSAucnuU","resource":"https://xm74wx.logto.app/api","scope":"all"}
+    args={"grant_type":"client_credentials","resource":"https://xm74wx.logto.app/api","scope":"all"}
+    URL_POST = "https://xm74wx.logto.app/oidc/token" #logto uses this url, so I use this url.
+    headers={"Content-Type":"application/x-www-form-urlencoded",
+             "Authorization":"Basic "+auth_string
+             }
+    #I used stack overflow to help me with the type of request to use.
+    response=http.request_encode_body("POST",URL_POST,fields=args, encode_multipart=False,headers=headers) #encode_multipart=False is necessary to make it x-www-urlencode form.
+
+    json_data =json.loads(response.data) #take data from the response, convert it into something usable
     print(response.data)
-#FIX. current respone is
-#b'{"code":"oidc.invalid_request","message":"Request is invalid.","error":"invalid_request","error_description":"unrecognized route or not allowed method (POST on /tokengrant_type=client_credentials&client_id=3v9qbddo8d3wn1bjenik5&client_secret=fc2TfDMEESB4fNq8kdo0Y53tbSAucnuU&resource=https:/xm74wx.logto.app/api&scope=all)"}'
-#important part:
-#unrecognized route or not allowed method (POST on /tokengrant_type=client_credentials&client_id=3v9qbddo8d3wn1bjenik5&client_secret=fc2TfDMEESB4fNq8kdo0Y53tbSAucnuU&resource=https:/xm74wx.logto.app/api&scope=all)
+    return json_data["access_token"]
 
 
 def get_user_data(userId):
     URL = "https://xm74wx.logto.app/api/users/"+userId
     ACCESS_TOKEN = "fc2TfDMEESB4fNq8kdo0Y53tbSAucnuU"
-    
+
     #setup connection manager
     http=urllib3.PoolManager()
     
@@ -72,9 +78,9 @@ def get_user_data(userId):
 
     See websites_used.txt -> urllib3 documentation for more details.
     '''
-    token=get_access_token()
-    if token is None: #i haven't figured it out yet :p
-        return 0 #exit
+    #get a token to be allowed to access the api
+    token = get_access_token()
+    
     
     response = http.request("GET",URL, headers={"Authorization": f"Bearer {ACCESS_TOKEN}"})
     print(response.data)
