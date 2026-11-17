@@ -50,14 +50,14 @@ def deal_with_data():
         if result[0]==False: 
             invalid=True
             error=result[1]
-            return render_template("invalid_signup.html",error=error)
+            return render_template("/account_stuffs/invalid_signup.html",error=error)
         session["name"]=username
         session["password"]=password
         add_user(username,password)
         session["logged_in"]=True
         return redirect(url_for('index')) # go back to root
     else: #GET
-        return render_template("signup.html")
+        return render_template("/account_stuffs/signup.html")
 
 @app.route("/login", methods=["GET","POST"])
 def login():
@@ -66,14 +66,14 @@ def login():
         password=request.form["password"]
         result=get_user(username=username)
         if result==None: #if this user doesn't exist in database
-            return render_template("invalid_signup.html",error="Sorry, we can not find your account in our database.")
+            return render_template("/account_stuffs/invalid_signup.html",error="Sorry, we can not find your account in our database.")
         else:
             session["name"]=username
             session["password"]=password
             session["logged_in"]=True
             return redirect(url_for('index'))
     else:
-        return render_template("login.html")
+        return render_template("/account_stuffs/login.html")
 
 @app.route("/sign-out")
 def signout():
@@ -88,6 +88,7 @@ def signout():
 def the_big_one():
     if session["logged_in"] != True: #need to have an account to access programs
         return redirect(url_for('index')) 
+    
     programs_short=get_programs_short() #only gets names and program IDs (show names to user, keep IDs for later ;>)
     return render_template("view_programs.html",programs_short=programs_short)
     

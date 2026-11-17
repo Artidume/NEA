@@ -201,5 +201,5 @@ if __name__=="__main__": #debug databases within this.
     #print(_get_all_programs())
     #print(_get_all_users())
     print(_get_all_programs())
-    print(add_program("HALT","The Halting Problem",userID=1))
+    print(_get_all_users())
     pass
