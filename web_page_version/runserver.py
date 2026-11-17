@@ -93,6 +93,6 @@ def the_big_one():
     return render_template("view_programs.html",programs_short=programs_short)
     
 
-
+#session.clear() clears session. thanks to w3 schools
 
 app.run(debug=True, port=5000) #run server
