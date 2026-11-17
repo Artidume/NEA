@@ -1,32 +1,6 @@
-from flask import Flask, render_template, request, redirect, session
+from flask import Flask, render_template, request, redirect, session,url_for
 import main_WEB
-from logto import LogtoClient, LogtoConfig, Storage
-from flask import session
-from typing import Union
-
-
-
-class SessionStorage(Storage):
-    def get(self,key: str) -> Union[str,None]:
-        return session.get(key,None)
-
-    def set(self,key: str, value: Union[str,None]) -> None:
-        session[key]= value
-
-    def delete(self, key:str) -> None:
-        session.pop(key,None)
-
-client = LogtoClient(
-    LogtoConfig(
-        endpoint="https://xm74wx.logto.app/",
-        appId="0qmjvzmv7wjrjna34h65h",
-        appSecret="6jFBQOHadFqQ8d4jxYrcEz8wWTK3gHrY",
-        storage= SessionStorage()
-    )
-)
-
-
-
+from rundatabases import * #add database functionality
 
 #init webserver
 app=Flask(__name__)
@@ -34,7 +8,7 @@ app.secret_key="!(*%kjHKJHF)FLJKFD"
 
 @app.route("/")
 def index(): #authenticated means the user has signed in. if True, they have. 
-    return render_template("index.html",isAuthenticated=client.isAuthenticated())
+    return render_template("index.html",logged_in=session["logged_in"])
 
 @app.route("/output",methods=["POST"])
 def read_form():
@@ -65,26 +39,59 @@ def output_debug():
     #print(output)
     return render_template("output_program.html",output=output)
 
-@app.route("/return")
-async def callback():
-    try:
-        await client.handleSignInCallback(request.url)
-        return redirect("/")
-    except Exception as e:
-        return "Error: "+str(e)
+@app.route("/sign-up", methods=["GET","POST"])
+def deal_with_data():
+    if request.method=="POST":
+        session.permanent=False
+        username = request.form["username"]
+        password = request.form["password"]
+        invalid=False
+        result=check_validity_of_user(username,password)
+        if result[0]==False: 
+            invalid=True
+            error=result[1]
+            return render_template("invalid_signup.html",error=error)
+        session["name"]=username
+        session["password"]=password
+        add_user(username,password)
+        session["logged_in"]=True
+        return redirect(url_for('index')) # go back to root
+    else: #GET
+        return render_template("signup.html")
 
-@app.route("/sign-in")
-async def sign_in():
-    #go to sign in url
-    return redirect(await client.signIn(
-        redirectUri="http://127.0.0.1:5000/return"
-    )) #redirectURI is where it gets sent AFTER sign-in.
+@app.route("/login", methods=["GET","POST"])
+def login():
+    if request.method=="POST":
+        username=request.form["username"]
+        password=request.form["password"]
+        result=get_user(username=username)
+        if result==None: #if this user doesn't exist in database
+            return render_template("invalid_signup.html",error="Sorry, we can not find your account in our database.")
+        else:
+            session["name"]=username
+            session["password"]=password
+            session["logged_in"]=True
+            return redirect(url_for('index'))
+    else:
+        return render_template("login.html")
+
 @app.route("/sign-out")
-async def sign_out(): 
-    #signout, then send them back to "home" page
-    return redirect(
-        await client.signOut(postLogoutRedirectUri="http://127.0.0.1:5000/")
-    )
+def signout():
+    #remove all account data from session
+    session["name"]=None
+    session["password"]=None
+    session["logged_in"]=None
+    #then go back to main
+    return redirect(url_for('index'))
+
+@app.route("/view-programs")
+def the_big_one():
+    if session["logged_in"] != True: #need to have an account to access programs
+        return redirect(url_for('index')) 
+    programs_short=get_programs_short() #only gets names and program IDs (show names to user, keep IDs for later ;>)
+    return render_template("view_programs.html",programs_short=programs_short)
+    
+
 
 
 app.run(debug=True, port=5000) #run server

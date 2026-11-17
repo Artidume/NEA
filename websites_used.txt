@@ -14,7 +14,6 @@ https://urllib3.readthedocs.io/en/stable/user-guide.html#headers - Help with HTT
 Required modules:
 Flask - webserver
 sqlite3 - databases. may be built in to your python installation.
-
 urllib3 - make http requests for login api
 
 

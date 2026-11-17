@@ -5,6 +5,21 @@ def encrypt_password(password):
 def decrypt_password(password):
     return password #need to implement decryption algorithm
 
+def check_validity_of_user(username,password):
+    if len(password)<8:
+        return False,"Sorry, this password too short. It must be 8 or more characters in length."  
+    
+    #check the username is not already in use
+    users_conn=sqlite3.connect("web_page_version/databases/users.db")
+    users_cur = users_conn.cursor()
+    users_cur.execute(f"SELECT * FROM users WHERE username='{username}'")
+    result=users_cur.fetchall()
+    #print(result)
+    if len(result)!=0:
+        return False, "Sorry, this username already in use."
+    
+    return True, "no error"
+
 def add_user(username,password):
     encrypted_password=encrypt_password(password)
     users_conn = sqlite3.connect("web_page_version/databases/users.db") #connect to database 
@@ -29,7 +44,7 @@ def get_user(**kwargs): #ARGS: userID, username. SUPPLY ONE OR BOTH OF THESE
     #this line below is taken and adapted from stackoverflow. all else is my own code. see websites_used.txt
     username = kwargs.get("username",None) #if no username, value is None
     userID = kwargs.get("userID",None) 
-    print(username,userID)
+    #print(username,userID)
     if username is not None: #if username is supplied, use that 
         #setup access to database
         conn = sqlite3.connect("web_page_version/databases/users.db") 
@@ -57,7 +72,7 @@ def get_user(**kwargs): #ARGS: userID, username. SUPPLY ONE OR BOTH OF THESE
     else:
         return "ERROR: MISSING ARGS. Args are userID, username."
 
-def add_program(program, **kwargs): #the kwarg (keyword argument) can be username="<user>", or the userID.
+def add_program(program, program_name, **kwargs): #the kwarg (keyword argument) can be username="<user>", or the userID.
     #using kwargs makes it easier to use either userID or their username.
     username=kwargs.get("username",None)
     userID=kwargs.get("userID", None)
@@ -78,8 +93,9 @@ def add_program(program, **kwargs): #the kwarg (keyword argument) can be usernam
     if userID is not None: 
         conn=sqlite3.connect("web_page_version/databases/users.db")
         cur=conn.cursor()
+
         try:
-            cur.execute(f"INSERT INTO programs(program,userID) VALUES {program,userID}") #insert it
+            cur.execute(f"INSERT INTO programs(program,program_name,userID) VALUES {program,program_name,userID}") #insert it
             conn.commit() #commit insertion
             failed=False
         except sqlite3.IntegrityError:
@@ -107,6 +123,17 @@ def get_program(programID): #returns tuple with one item (program plaintext)
     conn.close()
 
     return program
+def get_programs_short():
+    conn=sqlite3.connect("web_page_version/databases/users.db")
+    cur= conn.cursor()
+    cur.execute("SELECT program_name, programID from programs")
+    result=cur.fetchall() #list of tuples (<program_name>,<programID>)
+    
+    #cleanup
+    cur.close()
+    conn.close()
+
+    return result
 
 def _get_all_programs():
     conn = sqlite3.connect("web_page_version/databases/users.db")
@@ -136,8 +163,8 @@ def _reset_database():
     conn=sqlite3.connect("web_page_version/databases/users.db")
     cur = conn.cursor()
     #delete both tables
-    cur.execute("DROP TABLE users")
-    cur.execute("DROP TABLE programs")
+    cur.execute("DROP TABLE users") #sql DROP TABLE users.users
+    cur.execute("DROP TABLE programs") #sql DROP TABLE users.programs
     conn.commit()
 
     #cleanup
@@ -156,7 +183,7 @@ def init_databases(): #FINISH ME RAHHHHHHHHHHHHHHHHHHHHHHHHGHGHGJHGJHGJHGKJHGKJH
     #init users
     cursor.execute("CREATE TABLE IF NOT EXISTS users (userID INTEGER, username TEXT UNIQUE, encrypted_password TEXT, PRIMARY KEY(userID AUTOINCREMENT))")
     #init programs
-    cursor.execute("CREATE TABLE IF NOT EXISTS programs (programID INTEGER, program TEXT, userID INTEGER, FOREIGN KEY (userID) REFERENCES users(userID) PRIMARY KEY(programID AUTOINCREMENT))") #NOTE: programs will be stored as the plaintext to be decoded later
+    cursor.execute("CREATE TABLE IF NOT EXISTS programs (programID INTEGER, program TEXT, userID INTEGER, program_name TEXT, FOREIGN KEY (userID) REFERENCES users(userID) PRIMARY KEY(programID AUTOINCREMENT))") #NOTE: programs will be stored as the plaintext to be decoded later
     conn.commit() #commit changes to database
 
     #exit process, close everything 
@@ -173,5 +200,6 @@ if __name__=="__main__": #debug databases within this.
     #print(add_program("LDR R1, #2\n OUT r1\nHALT", username="notJohn"))
     #print(_get_all_programs())
     #print(_get_all_users())
-    print(get_program(int(input("input prog.id"))))
+    print(_get_all_programs())
+    print(add_program("HALT","The Halting Problem",userID=1))
     pass
