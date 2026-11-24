@@ -18,9 +18,17 @@
         }
         #program {
             width:500px;
-            height:1000px;
+            height:750px;
             background-color:lightsteelblue;
             border:5px aliceblue dotted;
+        }
+        #fake_button {
+            background-color: gray;
+            border: darkgray solid 3px;
+            padding-bottom:2px;
+            padding-right:3px;
+            margin-left:4px;
+            display: inline;
         }
 
     </style>
@@ -28,12 +36,18 @@
 <body>
     <form action="/output" method="post">
         <label for="program">Input Program</label>
-        <input type="text" id="program_name" name="program_name" maxlength="20" placeholder="Unnamed Program" required>
+        <input type="text" id="program_name" name="program_name" maxlength="20" placeholder="Unnamed Program">
         <br>
-        <textarea id="program" name="program" cols="50" rows="10" placeholder="OUTPUT #5846 \n HALT"required></textarea>
+        <textarea id="program" name="program" cols="50" rows="10" placeholder="HALT"required></textarea>
         <br>
         <input type="submit" value="Run Program">
-        <input type="submit" value="Add Program to Database">
+        {%- if logged_in==True -%}
+        <div id="fake_button">
+        <input type="checkbox" id="send_to_database" name="send_program_to_database" value="True">
+        <label for="send_program_to_database">Save your program when you run it?</label> 
+        </div>
+        <br><br>
+        {%- endif -%}
         <div id="debug_button">
         <input type="checkbox" name="debug_flag" id="debug-erino" value="True">
         <label  for="debug-erino">Debug Mode</label>

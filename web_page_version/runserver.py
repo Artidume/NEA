@@ -38,10 +38,19 @@ def read_form():
     #bool(DICTIONARY) returns whether the dictionary has anything in it or not.
     if bool(data):
         program=data["program"]
+        if data["send_program_to_database"]=="True": #only shows up if user is logged in, so no need to verify.
+            program_name = data["program_name"]
+            username=session["name"]
+            result=add_program(program,program_name,username=username) #store any error/success message
+            if "ERROR" in result: #handle error in adding the program
+                return render_template("output_program.html",output=result)
     else: #else, assume reached from "view-programs"
         ID = request.args.get("programID")
         program=get_program(ID)
         print(program)
+        program = program.replace("\\n","\n") #janky fix
+        program=program.replace("\\r","")#remove \r (carriage return)
+
         if program is None: #program not found will return None
             return render_template("output_program.html",output="INVALID PROGRAM ID")
     
@@ -49,7 +58,10 @@ def read_form():
 
 @app.route("/program", methods=["GET"])
 def fill_out_form():
-    return render_template("input_program.html")
+    logged_in=session.get("logged_in")
+    if logged_in==None:
+        logged_in=False
+    return render_template("input_program.html",logged_in=logged_in)
 
 @app.route("/sign-up", methods=["GET","POST"])
 def deal_with_data():
@@ -106,4 +118,4 @@ def the_big_one():
     
 
 
-app.run(debug=True, port=5000) #run server
+app.run(debug=True, port=5000,host="0.0.0.0") #run server

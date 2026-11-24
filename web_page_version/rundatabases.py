@@ -94,7 +94,8 @@ def add_program(program, program_name, **kwargs): #the kwarg (keyword argument) 
     #using kwargs makes it easier to use either userID or their username.
     username=kwargs.get("username",None)
     userID=kwargs.get("userID", None)
-
+    if program_name.strip()=="":
+        return "ERROR: Must provide a name for your program."
     if username is not None: #use users table to find ID then work with that
             conn=sqlite3.connect("web_page_version/databases/users.db")
             cur=conn.cursor()
@@ -128,7 +129,7 @@ def add_program(program, program_name, **kwargs): #the kwarg (keyword argument) 
         else:
             return "Program added successfully."
     else:
-        return "No UserID found. Check the username or userID supplied."
+        return "ERROR: No UserID found. Check the username or userID supplied."
 
 
 
@@ -218,7 +219,7 @@ def init_database(): #FINISH ME RAHHHHHHHHHHHHHHHHHHHHHHHHGHGHGJHGJHGJHGKJHGKJHG
 
 if __name__=="__main__": #debug databases within this.
     init_database()
-    #_reset_database()
+    _reset_database()
     #add_user("john","passwordman")
     #print(add_program("HALT",userID=1))
     #print(add_program("OUT #2\n HALT", username="john"))

@@ -18,17 +18,9 @@ def format_b(number): #the only reason I made this is because when formatting a 
     return output
 '''
 TODO:
-- LOGIN:
-. FINISH IT! SEE websites_used.txt
-. figure out how to get account data
-. link it to databases
-
-
-
 - DATABASES:
 . Encryption and decryption algorithms for password
 . SQL Injection handling needs to be done
-. I think all functions work? not too sure on add_program, get_program, and how foreign keys work in this scenario.
 . Figure out a way to stop a user having the same program stored multiple times (program UNIQUE?) (tables for each user? sounds like too much work.)
 
 - DEBUG MODE:
@@ -573,4 +565,4 @@ if __name__=="__main__":
     file = "LDR r2,#3"
     print(run_program(debug_flag,file))'''
     
-    print(run_program(True,"MOV r1,#25\nMOV r2,#3\n LSR r1,r1,r2\nOUTPUT r1\nB END\nEND:\nOUTPUT #360\nHALT")) #type a program here to debug it locally 
+    print(run_program(True,"OUTPUT #2\r\nMOV r1,#2\r\nMOV r2,#5\r\nADD r3,r1,r2\r\nOUTPUT r3\r\nHALT")) #type a program here to debug it locally 
