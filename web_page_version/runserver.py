@@ -2,16 +2,30 @@ from flask import Flask, render_template, request, redirect, session,url_for
 import main_WEB
 from rundatabases import * #add database functionality
 
+"""
+TODO:
+- Adding programs to database
+"""
+
 #init webserver
 app=Flask(__name__)
 app.secret_key="!(*%kjHKJHF)FLJKFD"
+app.config["SESSION_PERMANENT"]=False #don't save sessions after closing tab
 
 @app.route("/")
 def index(): #authenticated means the user has signed in. if True, they have. 
-    return render_template("index.html",logged_in=session["logged_in"])
+    if session.get("logged_in")!=None: #session.get(logged_in) is a better method than session["logged_in"], since it responds None when it isn't found. 
+        return render_template("index.html",logged_in=session["logged_in"])
+    else:
+        return render_template("index.html",logged_in=False)
 
-@app.route("/output",methods=["POST"])
+@app.route("/output",methods=["POST","GET"])
 def read_form():
+    """
+    This URL can be reached in two ways.
+    - from the "/program", in which case it will use the POST method, giving the data as request.form
+    - from "/view-programs", in which case it will use a query in the URL to point to the ID.
+    """
     data=request.form
     try:
         if data["debug_flag"] == "True":
@@ -20,24 +34,22 @@ def read_form():
             debug_flag=False
     except:
         debug_flag=False
+
+    #bool(DICTIONARY) returns whether the dictionary has anything in it or not.
+    if bool(data):
+        program=data["program"]
+    else: #else, assume reached from "view-programs"
+        ID = request.args.get("programID")
+        program=get_program(ID)
+        print(program)
+        if program is None: #program not found will return None
+            return render_template("output_program.html",output="INVALID PROGRAM ID")
     
-    return render_template("output_program.html",output=main_WEB.run_program(debug_flag,data["program"]))
+    return render_template("output_program.html",output=main_WEB.run_program(debug_flag,program))
 
 @app.route("/program", methods=["GET"])
 def fill_out_form():
     return render_template("input_program.html")
-
-@app.route("/program-debug", methods=["GET"])
-def fill_out_but_debug_this_time_now_wow_okay_cool_thanks_okay_awesome_cheers_mate():
-    return render_template("input_program_debug.html")
-
-@app.route("/output-debug",methods=["POST"])
-def output_debug():
-    data=request.form
-    #print(data["program"])
-    output=main_WEB.run_program(True,data["program"])
-    #print(output)
-    return render_template("output_program.html",output=output)
 
 @app.route("/sign-up", methods=["GET","POST"])
 def deal_with_data():
@@ -78,10 +90,10 @@ def login():
 @app.route("/sign-out")
 def signout():
     #remove all account data from session
-    session["name"]=None
-    session["password"]=None
-    session["logged_in"]=None
-    #then go back to main
+    session.clear()
+
+
+    #go back to main page
     return redirect(url_for('index'))
 
 @app.route("/view-programs")
@@ -93,6 +105,5 @@ def the_big_one():
     return render_template("view_programs.html",programs_short=programs_short)
     
 
-#session.clear() clears session. thanks to w3 schools
 
 app.run(debug=True, port=5000) #run server

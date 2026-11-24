@@ -1,1 +1,21 @@
 {{programs_short}}
+<head>
+    <style>
+        table, th, td {
+            border:1px dashed black
+        }
+    </style>
+</head>
+<body>
+    <table>
+        <tr>
+            <th>Program Name</th>
+            <th>Creator</th>
+        </tr>
+        {%- for program in programs_short -%}
+        <tr>
+        <td><a href="/output?programID={{program[1]}}">{{program[0]}}</a></td><td>{{program[2]}}</td>
+        </tr>
+        {%- endfor -%}
+    </table>
+</body>

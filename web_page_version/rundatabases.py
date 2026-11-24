@@ -1,4 +1,22 @@
 import sqlite3
+"""
+DATABASE is named users.db
+TABLES:
+users: userID, username, encrypted_password. Primary Key userID
+programs: programID, program, userID, program_name (programs.userID references users.userID). Primary Key programID
+
+
+METHODS:
+add_user(username, password)
+get_user(**kwargs) userID or username, or both.
+add_program(program,program_name, **kwargs) userID, username, or both.
+get_program(programID)
+_get_all_users()
+_get_all_programs()
+_reset_database()
+_init_database()
+"""
+
 #connect to the databases 
 def encrypt_password(password):
     return password #need to pick an encryption algorithm
@@ -76,6 +94,7 @@ def add_program(program, program_name, **kwargs): #the kwarg (keyword argument) 
     #using kwargs makes it easier to use either userID or their username.
     username=kwargs.get("username",None)
     userID=kwargs.get("userID", None)
+
     if username is not None: #use users table to find ID then work with that
             conn=sqlite3.connect("web_page_version/databases/users.db")
             cur=conn.cursor()
@@ -112,11 +131,17 @@ def add_program(program, program_name, **kwargs): #the kwarg (keyword argument) 
         return "No UserID found. Check the username or userID supplied."
 
 
+
 def get_program(programID): #returns tuple with one item (program plaintext)
     conn = sqlite3.connect("web_page_version/databases/users.db")
     cur=conn.cursor()
-    cur.execute(f"SELECT program FROM programs WHERE programID={programID}")
+    cur.execute(f"SELECT program FROM programs WHERE programID='{programID}'")
     result=cur.fetchone() #returns tuple :O
+    if result is None: #if result is empty
+        #cleanup
+        cur.close()
+        conn.close()
+        return None
     program = result[0]
     #cleanup
     cur.close()
@@ -126,7 +151,7 @@ def get_program(programID): #returns tuple with one item (program plaintext)
 def get_programs_short():
     conn=sqlite3.connect("web_page_version/databases/users.db")
     cur= conn.cursor()
-    cur.execute("SELECT program_name, programID from programs")
+    cur.execute("SELECT program_name, programID, users.username from programs,users WHERE programs.userID = users.userID")
     result=cur.fetchall() #list of tuples (<program_name>,<programID>)
     
     #cleanup
@@ -172,9 +197,9 @@ def _reset_database():
     conn.close()
     
     #make the tables again
-    init_databases()
+    init_database()
 
-def init_databases(): #FINISH ME RAHHHHHHHHHHHHHHHHHHHHHHHHGHGHGJHGJHGJHGKJHGKJHGKJHGKJHGKJHGKJHG!
+def init_database(): #FINISH ME RAHHHHHHHHHHHHHHHHHHHHHHHHGHGHGJHGJHGJHGKJHGKJHGKJHGKJHGKJHGKJHG!
     conn= sqlite3.connect("web_page_version/databases/users.db")
 
     #create cursors for the databases - these will be what do SQL commands, which are then committed with conn_{users/programs}.commit() 
@@ -192,7 +217,7 @@ def init_databases(): #FINISH ME RAHHHHHHHHHHHHHHHHHHHHHHHHGHGHGJHGJHGJHGKJHGKJH
 
 
 if __name__=="__main__": #debug databases within this.
-    init_databases()
+    init_database()
     #_reset_database()
     #add_user("john","passwordman")
     #print(add_program("HALT",userID=1))

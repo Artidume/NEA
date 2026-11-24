@@ -16,14 +16,24 @@
             border: 5px;
             box-shadow: inset;
         }
+        #program {
+            width:500px;
+            height:1000px;
+            background-color:lightsteelblue;
+            border:5px aliceblue dotted;
+        }
 
     </style>
 </head>
 <body>
     <form action="/output" method="post">
         <label for="program">Input Program</label>
-        <textarea id="program" name="program" required></textarea>
+        <input type="text" id="program_name" name="program_name" maxlength="20" placeholder="Unnamed Program" required>
+        <br>
+        <textarea id="program" name="program" cols="50" rows="10" placeholder="OUTPUT #5846 \n HALT"required></textarea>
+        <br>
         <input type="submit" value="Run Program">
+        <input type="submit" value="Add Program to Database">
         <div id="debug_button">
         <input type="checkbox" name="debug_flag" id="debug-erino" value="True">
         <label  for="debug-erino">Debug Mode</label>
