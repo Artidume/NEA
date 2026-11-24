@@ -8,13 +8,13 @@ https://www.w3schools.com/python/python_dictionaries.asp   used to help with pyt
 https://www.geeksforgeeks.org/python/check-if-value-is-int-or-float-in-python/ fix an annoying error where the operand came in as an int and not a str, which had to be handled.
 https://www.geeksforgeeks.org/sqlite/sqlite-tutorial/ learn sqlite, use this in conjunction with documentation of sqlite3 to handle databases
 https://stackoverflow.com/questions/9539921/how-do-i-define-a-function-with-optional-arguments help with selecting a user from a database with either the userID or the username <rundatabases.py>
-https://urllib3.readthedocs.io/en/stable/user-guide.html#headers - Help with HTTP requests. Thankyou to Mr. Green for pointing me in the right direction. (He provided me with this link, no code.)
+https://urllib3.readthedocs.io/en/stable/user-guide.html#headers - Help with HTTP requests. Thankyou to Mr. Green for pointing me in the right direction. (He provided me with this link, no code.) (I ended up not using this)
 
+Overall, w3schools and geeksforgeeks have been my main sources for help.
 
 Required modules:
 Flask - webserver
 sqlite3 - databases. may be built in to your python installation.
-urllib3 - make http requests for login api
 
 
 
