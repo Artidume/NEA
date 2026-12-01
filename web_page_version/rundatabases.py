@@ -117,17 +117,22 @@ def add_program(program, program_name, **kwargs): #the kwarg (keyword argument) 
         try:
             cur.execute(f"INSERT INTO programs(program,program_name,userID) VALUES {program,program_name,userID}") #insert it
             conn.commit() #commit insertion
-            failed=False
-        except sqlite3.IntegrityError:
-            failed=True #shouldn't ever happen. I have no idea how it even would.
+        except sqlite3.IntegrityError: #error occurs when trying to insert a program with the same name as one already in program.
+            cur.execute(f"SELECT programID FROM programs WHERE program_name='{program_name}'")
+            program_id=cur.fetchone()[0] #get programID to update
+
+            #update the program in the database
+            cur.execute(f"UPDATE programs SET program='{program}' WHERE programID={program_id}")
+            conn.commit()
+        
+            
+
         finally:
             #cleanup
             cur.close()
             conn.close()  
-        if failed:
-            return "ERROR: what"
-        else:
-            return "Program added successfully."
+        
+        return "Program added successfully."
     else:
         return "ERROR: No UserID found. Check the username or userID supplied."
 
@@ -209,7 +214,7 @@ def init_database(): #FINISH ME RAHHHHHHHHHHHHHHHHHHHHHHHHGHGHGJHGJHGJHGKJHGKJHG
     #init users
     cursor.execute("CREATE TABLE IF NOT EXISTS users (userID INTEGER, username TEXT UNIQUE, encrypted_password TEXT, PRIMARY KEY(userID AUTOINCREMENT))")
     #init programs
-    cursor.execute("CREATE TABLE IF NOT EXISTS programs (programID INTEGER, program TEXT, userID INTEGER, program_name TEXT, FOREIGN KEY (userID) REFERENCES users(userID) PRIMARY KEY(programID AUTOINCREMENT))") #NOTE: programs will be stored as the plaintext to be decoded later
+    cursor.execute("CREATE TABLE IF NOT EXISTS programs (programID INTEGER, program TEXT, userID INTEGER, program_name TEXT UNIQUE, FOREIGN KEY (userID) REFERENCES users(userID) PRIMARY KEY(programID AUTOINCREMENT))") #NOTE: programs will be stored as the plaintext to be decoded later
     conn.commit() #commit changes to database
 
     #exit process, close everything 
@@ -228,4 +233,8 @@ if __name__=="__main__": #debug databases within this.
     #print(_get_all_users())
     print(_get_all_programs())
     print(_get_all_users())
+    print(add_program("programprogram","namename",userID=2))
+    print(_get_all_programs())
+    print(add_program("programprogram TWO (two) {two}","namename",userID=2))
+    print(_get_all_programs())
     pass

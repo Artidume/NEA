@@ -1,0 +1,5 @@
+colour scheme made him dizzy - too bright. (Not his suggestion: Add light/dark mode toggle?) 
+STILL NEED TO WRITE EXPLANATION OF OUTPUT/EXTERNAL COMMANDS!!! IDIOT!!
+STOP PROGRAMS WITH THE SAME NAME FROM BEING WRITTEN MULTIPLE TIMES (Overwrite old program) !!DONE!!
+change "FATAL ERROR" to "ERROR" for HALT instruction  !!DONE!!
+make programs STOP RUNNING after error     !!DONE!!

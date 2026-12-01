@@ -38,7 +38,7 @@ def read_form():
     #bool(DICTIONARY) returns whether the dictionary has anything in it or not.
     if bool(data):
         program=data["program"]
-        if data["send_program_to_database"]=="True": #only shows up if user is logged in, so no need to verify.
+        if data.get("send_program_to_database")=="True": #only shows up if user is logged in, so no need to verify.
             program_name = data["program_name"]
             username=session["name"]
             result=add_program(program,program_name,username=username) #store any error/success message

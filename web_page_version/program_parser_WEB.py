@@ -49,16 +49,15 @@ def parse(line,line_number):
         if opcode[0]!="B" and opcode[0]!="MEM":
             stage_2_output.append(opcode) #write the opcode to the line
         elif opcode[0]=="B":
-            stage_2_output.append(opcode[0])   
+            stage_2_output.append(opcode[0])   #add the "B" as the operand
         
 
 
 
-        operands=splitted[1] #need to split from str to list   
-        #THIS CHECKS FOR WHETHER IT IS BRANCHING TO A LABEL.
+        operands=splitted[1] #need to split from str to list  
 
+        #THIS CHECKS FOR WHETHER IT IS BRANCHING TO A LABEL.
         if operands in labels and opcode[0]=="B": #if this is a branch instruction, and it is branching to a label,
-            #print("branch insctructions",line)
             label = operands
             decoded_operands=[]
             decoded_operands.append(labels.get(label)) #replace label with its location in memory 
@@ -78,11 +77,9 @@ def parse(line,line_number):
                 else:
                     
                     return "ERROR: Invalid condition. The conditions are:\nEQ - Equal to \nGT - Greater Than\nLT - Less Than\nNE - Not Equal To"
-
-            return ["INSTRUCTION",["B",decoded_operands]], False
+            
+            
         
-        
-
         
 
         #print(opcode) #show opcode in terminal
@@ -122,31 +119,34 @@ def parse(line,line_number):
                     decoded_operands.append(int(operand[1::])) #add operand
                     #print("immediate")
                 elif (operand[0]=="r" or operand[0]=="R") and theRestIsNumber: #operand is a register
+                    #print("register")
                     address_modes.append("REGISTER") #add type of operand
                     decoded_operands.append(int(operand[1::])) #add operand
                 else: #assume it is a label
                     address_modes.append("LABEL")
-                    print(f"The program thinks {operand} is a label.")
+                    #print(f"The program thinks {operand} is a label.")  
                     decoded_operands.append(operand) #append it as a string, since that will be what will be called
         #print(decoded_operands)
         if opcode[0]!="B":
             for optype in address_modes: #optype means the type of the operand. not standard 
                 decoded_operands.append(optype)
-        
         if opcode[0]=="B":
-            #print("b_eez unts")
+
             #print(line,":",operand,":",opcode)
             if len(opcode)==1: #if its just "B", no condition
-                decoded_operands[1]="NO CONDITION"
+                decoded_operands.append("NO CONDITION")
+                
             else: #implies condition exists
+                
                 condition = opcode[1::]
-                #print(condition)
+                
                 if condition in ["EQ","GT","LT","NE"]: #if invalid condition
                     decoded_operands.append(condition)
                 else:
 
                     return "FATAL ERROR: Invalid condition. The conditions are:\nEQ - Equal to \nGT - Greater Than\nLT - Less Than\nNE - Not Equal To"
-        
+            decoded_operands.append(address_modes[0]) #IF branch instruction recieves a register, direct address, etc, this will NOT be "LABEL". this will be checked for in main_WEB
+            return ["INSTRUCTION",["B",decoded_operands]], False
 
         stage_2_output.append(decoded_operands)
         return ["INSTRUCTION",stage_2_output],False
@@ -201,7 +201,7 @@ def getprogramfromfileusingcustomfileextensionbecauseimreallyreallycoolandeveryo
                 line_number+=1
     else:
         with open("program.aqasm","r") as f:
-            line="placeholder that doesn't matter"
+            line="placeholder"
             line_number=0
             while line != (None,False) and line!="ERROR":
                 readline=f.readline()
@@ -222,6 +222,6 @@ def getprogramfromfileusingcustomfileextensionbecauseimreallyreallycoolandeveryo
 
 
 if __name__ =="__main__": #if you want to debug the parser, type your assembly program in the quotations.
-    print(getprogramfromfileusingcustomfileextensionbecauseimreallyreallycoolandeveryonelikesme("MEM 100,#2\nMEM 101,#3")) #test <OUTPUT #2\nB labelname \n HALT\n jjjj \n labelname: \n OUTPUT labelname \n HALT\n>
+    print(getprogramfromfileusingcustomfileextensionbecauseimreallyreallycoolandeveryonelikesme("B r1\nBEQ r1\nBLT #2\nB 2")) 
 
     #getLabels("Label1:\nLabel2:\nLabel3 :\n") test for getLabels(). Should produce {"Label1": 0, "Label2": 1, "Label3": 2}
