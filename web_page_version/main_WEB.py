@@ -10,6 +10,14 @@ def pseudo_print(string): #highjacking the print statement to simply write to a 
         output+="☃" #magic ascii character which I am using to represent a newline. Gets replaced in the HTML using Django.
     output += (str(string))
 
+if __name__=="__main__":
+    def pseudo_print(string):
+        global output
+        if output!="":
+            output+="\n"
+        output+=str(string)
+
+
 def format_b(number): #the only reason I made this is because when formatting a number to binary, it does not have trailing 0s.
     output=format(number,"b")
     temp_output="0"*(8-len(output)) #remember that a byte has 8 bits (tf length is 8)
@@ -223,7 +231,7 @@ class Program:
         if self.debug_mode:
             pseudo_print(f"VALUE FOUND: {self.value}")
         
-        self.r[operands[0]]==self.r[operands[1]]-self.value
+        self.r[operands[0]]=self.r[operands[1]]-self.value
         if self.debug_mode:
             pseudo_print(f"RESULT: r{operands[0]} = {self.r[operands[0]]}")
 
@@ -301,11 +309,18 @@ class Program:
             self.isRunning=False
             return 0
         if operands[2]=="LABEL":
-            value = operands[0]
+            if operands[0] in self.labels:
+                value = self.labels[operands[0]]
+            else:
+                pseudo_print(f'FATAL ERROR AT LINE {self.PC}. LABEL NOT FOUND IN PROGRAM. Remember to mark a line as a label by ending the label name with a colon ":"')
+                self.isRunning=False
+                return 0
         elif operands[2]=="REGISTER":
-            pseudo_print(f"what")
+            pseudo_print(f"FATAL ERROR AT LINE {self.PC}. You cannot branch to the value pointed to by a register.")
+            self.isRunning=False
+            return 0
         elif operands[2]=="DIRECT":
-            pseudo_print("FATAL ERROR AT LINE {self.PC}. You cannot branch to a direct address value.")
+            pseudo_print(f"FATAL ERROR AT LINE {self.PC}. You cannot branch to a direct address value.")
             self.isRunning=False
             return 0
 
@@ -316,10 +331,9 @@ class Program:
         else:
             #pseudo_print(self.cmp_output) #check CMP instruction working
             if operands[1] in self.cmp_output: #if condition matches
-                self.PC=operands[0] #move PC to new location
+                self.PC=value #move PC to new location
 
                 self.cmp_output="" #reset comparison flags
-                pseudo_print({self.PC})
                 if self.debug_mode:
                     pseudo_print(f"BRANCH INSTRUCTION CONDITION MET. BRANCHING TO {self.PC}.")
             else:
@@ -680,4 +694,4 @@ if __name__=="__main__":
     print(run_program(debug_flag,file))'''
     
 
-    print(run_program(True,"MOV r1,#0\nStart:\nADD r1,r1,#1\n CMP r1, #2\nOUTPUT r1\nBNE Start\nHALT")) #type a program here to debug it locally
+    print(run_program(False,"MOV r1,#20\nMOV r2,#1\n Start:\nSUB r1,r1,r2\n OUTPUT r1\n CMP R1,#0\n BGT Start\nB End\n OUTPUT #098209823098\n End:\nHALT")) #type a program here to debug it locally
