@@ -4,7 +4,7 @@ from rundatabases import * #add database functionality
 
 """
 TODO:
-- Adding programs to database
+- Adding programs to database !!DONE!!
 """
 
 #init webserver
@@ -35,7 +35,7 @@ def read_form():
     except:
         debug_flag=False
 
-    #bool(DICTIONARY) returns whether the dictionary has anything in it or not.
+    #bool(DICTIONARY) returns whether the dictionary (request.form) has anything in it or not.
     if bool(data):
         program=data["program"]
         if data.get("send_program_to_database")=="True": #only shows up if user is logged in, so no need to verify.
