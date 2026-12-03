@@ -205,7 +205,7 @@ def _reset_database():
     #make the tables again
     init_database()
 
-def init_database(): #FINISH ME RAHHHHHHHHHHHHHHHHHHHHHHHHGHGHGJHGJHGJHGKJHGKJHGKJHGKJHGKJHGKJHG!
+def init_database(): 
     conn= sqlite3.connect("web_page_version/databases/users.db")
 
     #create cursors for the databases - these will be what do SQL commands, which are then committed with conn_{users/programs}.commit() 
@@ -237,4 +237,5 @@ if __name__=="__main__": #debug databases within this.
     print(_get_all_programs())
     print(add_program("programprogram TWO (two) {two}","namename",userID=2))
     print(_get_all_programs())
+    print(".")
     pass

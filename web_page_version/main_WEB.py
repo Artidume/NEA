@@ -43,7 +43,7 @@ TODO:
 '''NOTE:
     - Pivotted to Von Neumann architecture, worth it to closer mimic original design.
     - This may change in the future, and if so, DELETE THIS MESSAGE.
-    - Increment this for every hour wasted not writing anything >> 3  
+    - Increment this for every hour wasted not writing anything >> 4  
     - ALSO NOTE. AFTER LOOKING THROUGH ALL AVAILABLE PAST PAPERS FOR AQA VIA https://www.physicsandmathstutor.com/past-papers/a-level-computer-science/ 
       , I HAVE FOUND NO MENTION OF BITWISE NOT, AND ALSO NO MENTION OF THE USE OF NEGATIVE NUMBERS, BESIDES COMPARING THEM WITH 0. DUE TO THIS, I HAVE
       CHOSEN TO NOT IMPLEMENT NEGATIVE NUMBERS DURING BITWISE INSTRUCTIONS (i.e take them as unsigned, during bitwise arithmetic). THIS IS MAYBE SILLY,
